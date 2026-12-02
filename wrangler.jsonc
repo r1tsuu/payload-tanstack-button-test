@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "payload-tanstack-button-test",
+  // TanStack Start's server entry. The Cloudflare Vite plugin builds it into a Worker.
+  "main": "@tanstack/react-start/server-entry",
+  // 2026-11-17 or later turns on the new module registry, which defines `import.meta.url` in the
+  // deployed Worker. Payload and the config use it. On an older date, add the `new_module_registry` flag.
+  "compatibility_date": "2026-11-17",
+  "compatibility_flags": [
+    // Enable Node.js APIs
+    // see https://developers.cloudflare.com/workers/configuration/compatibility-flags/#nodejs-compatibility-flag
+    "nodejs_compat",
+    // Allow fetching URLs in your app
+    // see https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public
+    "global_fetch_strictly_public",
+    // React's development build calls `console.createTask`, which workerd's native
+    // `node:console` throws on. This keeps `vite dev` working.
+    "disable_nodejs_console_module",
+  ],
+  "d1_databases": [
+    {
+      "binding": "D1",
+      "database_id": "33c9a606-5e19-4507-867d-66bf597893d2",
+      "database_name": "payload-tanstack-button-test",
+      // Only applies when remote bindings are on, like `pnpm deploy:database`
+      // (`PAYLOAD_CLOUDFLARE_REMOTE=true payload migrate`). `vite dev` and the CLI use a local D1.
+      "remote": true,
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "payload-tanstack-button-test","preview_bucket_name": "payload-tanstack-button-test",
+    },
+  ],
+  // Here's how to configure an additional environment.
+  // Deploy it with `CLOUDFLARE_ENV=staging pnpm run deploy`.
+  // "env": {
+  //   "staging": {
+  //     "name": "payload-tanstack-button-test-staging",
+  //     "d1_databases": [{ "binding": "D1", "database_id": "DATABASE_ID", "database_name": "payload-tanstack-button-test-staging", "remote": true }],
+  //     "r2_buckets": [{ "binding": "R2", "bucket_name": "payload-tanstack-button-test-staging" }],
+  //   },
+  // },
+}
